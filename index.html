@@ -12,17 +12,18 @@
     *{box-sizing:border-box}
     body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:0;background:#f8fafc;color:#111}
     .wrap{max-width:980px;margin:0 auto;padding:18px}
-    header{background:var(--primary);color:#fff;padding:14px;border-radius:10px;text-align:center}
-    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;justify-content:center}
-    .tabs button{padding:10px 14px;border-radius:10px;border:0;background:#e6eef0;cursor:pointer}
-    .tabs button.active{background:#111827;color:#fff}
-    .panel{background:#fff;padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,0.06);margin-bottom:14px}
+    header{background:var(--primary);color:#fff;padding:16px;border-radius:14px;text-align:center;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+    .menu-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:#e2f6f3;border:0;border-radius:14px;
+      padding:18px;font-size:1.05rem;cursor:pointer;box-shadow:0 6px 18px rgba(2,6,23,.06)}
+    .menu-btn:hover{filter:brightness(0.97)}
+    .page{background:#fff;padding:14px;border-radius:14px;box-shadow:0 6px 18px rgba(2,6,23,.06)}
+    .back-btn{background:#111827;color:#fff;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;margin-bottom:10px}
     label{display:block;margin-top:8px;font-size:0.95rem}
-    input,select,button{width:100%;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-top:6px;font-size:1rem;box-sizing:border-box}
-    button.calc{background:var(--accent);color:white;border:0;cursor:pointer}
-    .result{margin-top:10px;padding:10px;background:var(--muted);border-radius:8px;white-space:pre-line;font-weight:600}
-    .log{max-height:300px;overflow:auto;padding:8px;background:#fbfeff;border-radius:8px;border:1px solid #e6eef6}
-    .small{display:inline-block;padding:8px 10px;border-radius:8px;background:#0ea5e9;color:white;border:0;margin-top:8px;cursor:pointer}
+    input,select,button{width:100%;padding:10px;border-radius:10px;border:1px solid #d1d5db;margin-top:6px;font-size:1rem}
+    button.calc{background:var(--accent);color:#fff;border:0;cursor:pointer}
+    .result{margin-top:10px;padding:10px;background:var(--muted);border-radius:10px;white-space:pre-line;font-weight:600}
+    .log{max-height:320px;overflow:auto;padding:8px;background:#fbfeff;border-radius:10px;border:1px solid #e6eef6}
     .bmi-bar{position:relative;height:14px;background:#e5e7eb;border-radius:999px;margin-top:10px}
     .bmi-range{position:absolute;top:0;height:100%}
     .bmi-blue{left:0;width:46.25%;background:#60a5fa}
@@ -31,26 +32,29 @@
     .bmi-red{left:90%;width:10%;background:#ef4444}
     .bmi-pointer{position:absolute;top:-6px;width:2px;height:26px;background:#111;left:0}
     footer{color:#475569;text-align:center;margin-top:12px;font-size:0.9rem}
-    @media(max-width:700px){ .tabs button{font-size:0.9rem;padding:8px} }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header><h1>🩺 SSA Beregner</h1></header>
+    <header><h1>🩺 SSA Beregner</h1><div>Hovedmenu</div></header>
 
-    <div class="tabs" role="tablist">
-      <button onclick="show('tablet')" id="btn-tablet" class="active">💊 Tablet/Insulin</button>
-      <button onclick="show('vaeske')" id="btn-vaeske">💧 Væskebalance</button>
-      <button onclick="show('drop')" id="btn-drop">💉 Dråber/minut</button>
-      <button onclick="show('bmi')" id="btn-bmi">⚖️ BMI</button>
-      <button onclick="show('procent')" id="btn-procent">🧮 Procent</button>
-      <button onclick="show('energi')" id="btn-energi">⚡ Energi</button>
-      <button onclick="show('log')" id="btn-log">📜 Log</button>
-    </div>
+    <!-- Forside / menu -->
+    <section id="menu">
+      <div class="grid">
+        <button class="menu-btn" onclick="openPage('tablet')">💊 Tablet / Insulin</button>
+        <button class="menu-btn" onclick="openPage('vaeske')">💧 Væskebalance</button>
+        <button class="menu-btn" onclick="openPage('drop')">💉 Dråber/minut</button>
+        <button class="menu-btn" onclick="openPage('bmi')">⚖️ BMI</button>
+        <button class="menu-btn" onclick="openPage('procent')">🧮 Procent</button>
+        <button class="menu-btn" onclick="openPage('energi')">⚡ Energi</button>
+        <button class="menu-btn" onclick="openPage('log')">📜 Log</button>
+      </div>
+    </section>
 
     <!-- 💊 Tablet/Dosis + Insulin -->
-    <section id="tablet" class="panel">
-      <h3 style="margin:0 0 8px">Tabletter / Væske</h3>
+    <section id="tablet" class="page" style="display:none">
+      <button class="back-btn" onclick="goHome()">← Tilbage</button>
+      <h2 style="margin:0 0 8px">Tabletter / Væske</h2>
       <label>Ønsket dosis (mg)</label><input id="dose" type="number" inputmode="decimal"/>
       <label>Mg pr. tablet</label><input id="mg" type="number" inputmode="decimal"/>
       <label>Antal tabletter</label><input id="antal" type="number" inputmode="decimal"/>
@@ -58,11 +62,11 @@
       <label>Volumen (ml)</label><input id="vol" type="number" inputmode="decimal"/>
       <button class="calc" onclick="calcTablet()">Beregn</button>
       <div id="tabletRes" class="result" aria-live="polite"></div>
-      <button class="small" onclick="saveCurrent('Tablet/Væske', document.getElementById('tabletRes').innerText)">Gem</button>
+      <button class="calc" onclick="saveCurrent('Tablet/Væske', document.getElementById('tabletRes').innerText)">Gem</button>
 
-      <hr style="margin:16px 0; border:none; border-top:1px solid #e5e7eb">
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e5e7eb">
 
-      <h3 style="margin:0 0 8px">Insulin</h3>
+      <h2 style="margin:0 0 8px">Insulin</h2>
       <label>Styrke (enheder/ml)</label>
       <select id="ins_styrke">
         <option value="40">U-40 (40 enheder/ml)</option>
@@ -88,33 +92,35 @@
 
       <button class="calc" onclick="calcInsulin()">Beregn insulin</button>
       <div id="ins_result" class="result" aria-live="polite"></div>
-      <button class="small" onclick="saveCurrent('Insulin', document.getElementById('ins_result').innerText)">Gem</button>
-
-      <p style="margin-top:10px;color:#475569;font-size:0.9rem">
-        Tip: U-100 betyder 100 enheder/ml. Tjek altid produktets etiket.
-      </p>
+      <button class="calc" onclick="saveCurrent('Insulin', document.getElementById('ins_result').innerText)">Gem</button>
     </section>
 
     <!-- 💧 Væskebalance -->
-    <section id="vaeske" class="panel" style="display:none">
+    <section id="vaeske" class="page" style="display:none">
+      <button class="back-btn" onclick="goHome()">← Tilbage</button>
+      <h2>Væskebalance</h2>
       <label>Væske ind (ml)</label><input id="ind" type="number"/>
       <label>Væske ud (ml)</label><input id="ud" type="number"/>
       <button class="calc" onclick="calcVaeske()">Beregn</button>
       <div id="vaeskeRes" class="result"></div>
-      <button class="small" onclick="saveCurrent('Væskebalance', document.getElementById('vaeskeRes').innerText)">Gem</button>
+      <button class="calc" onclick="saveCurrent('Væskebalance', document.getElementById('vaeskeRes').innerText)">Gem</button>
     </section>
 
     <!-- 💉 Dråber/minut -->
-    <section id="drop" class="panel" style="display:none">
+    <section id="drop" class="page" style="display:none">
+      <button class="back-btn" onclick="goHome()">← Tilbage</button>
+      <h2>Dråber/minut</h2>
       <label>Væskemængde (ml)</label><input id="dropMl" type="number"/>
       <label>Tid (timer)</label><input id="dropTid" type="number"/>
       <button class="calc" onclick="calcDrop()">Beregn</button>
       <div id="dropRes" class="result"></div>
-      <button class="small" onclick="saveCurrent('Dråber/minut', document.getElementById('dropRes').innerText)">Gem</button>
+      <button class="calc" onclick="saveCurrent('Dråber/minut', document.getElementById('dropRes').innerText)">Gem</button>
     </section>
 
     <!-- ⚖️ BMI -->
-    <section id="bmi" class="panel" style="display:none">
+    <section id="bmi" class="page" style="display:none">
+      <button class="back-btn" onclick="goHome()">← Tilbage</button>
+      <h2>BMI</h2>
       <label>Vægt (kg)</label><input id="bmiVaegt" type="number"/>
       <label>Højde (cm)</label><input id="bmiHojde" type="number"/>
       <button class="calc" onclick="calcBMI()">Beregn</button>
@@ -126,29 +132,31 @@
         <div class="bmi-range bmi-red"></div>
         <div id="bmiPointer" class="bmi-pointer"></div>
       </div>
-      <button class="small" onclick="saveCurrent('BMI', document.getElementById('bmiRes').innerText)">Gem</button>
+      <button class="calc" onclick="saveCurrent('BMI', document.getElementById('bmiRes').innerText)">Gem</button>
     </section>
 
     <!-- 🧮 Procent -->
-    <section id="procent" class="panel" style="display:none">
+    <section id="procent" class="page" style="display:none">
+      <button class="back-btn" onclick="goHome()">← Tilbage</button>
+      <h2>Procentregning</h2>
       <label>Udgangsprocent (%)</label><input id="pctStart" type="number"/>
       <label>Ønsket procent (%)</label><input id="pctSlut" type="number"/>
       <label>Slutvolumen (ml)</label><input id="pctVol" type="number"/>
       <button class="calc" onclick="calcPct()">Beregn</button>
       <div id="pctRes" class="result"></div>
-      <button class="small" onclick="saveCurrent('Procentregning', document.getElementById('pctRes').innerText)">Gem</button>
+      <button class="calc" onclick="saveCurrent('Procentregning', document.getElementById('pctRes').innerText)">Gem</button>
     </section>
 
     <!-- ⚡ Energi -->
-    <section id="energi" class="panel" style="display:none">
+    <section id="energi" class="page" style="display:none">
+      <button class="back-btn" onclick="goHome()">← Tilbage</button>
+      <h2>Energi</h2>
       <label>Køn</label>
       <select id="enKon">
         <option value="mand" selected>Mand</option>
         <option value="kvinde">Kvinde</option>
       </select>
-
       <label>Vægt (kg)</label><input id="enVaegt" type="number"/>
-
       <label>Aktivitetsniveau</label>
       <select id="enAkt">
         <option value="1.2">Meget lav (sengeliggende) ×1.2</option>
@@ -157,14 +165,15 @@
         <option value="1.8">Høj (fysisk arbejde) ×1.8</option>
         <option value="2.0">Meget høj (atlet) ×2.0</option>
       </select>
-
       <button class="calc" onclick="calcEnergi()">Beregn</button>
       <div id="enRes" class="result"></div>
-      <button class="small" onclick="saveCurrent('Energi', document.getElementById('enRes').innerText)">Gem</button>
+      <button class="calc" onclick="saveCurrent('Energi', document.getElementById('enRes').innerText)">Gem</button>
     </section>
 
     <!-- 📜 Log -->
-    <section id="log" class="panel" style="display:none">
+    <section id="log" class="page" style="display:none">
+      <button class="back-btn" onclick="goHome()">← Tilbage</button>
+      <h2>Log</h2>
       <div class="log" id="logList">Ingen gemte udregninger.</div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
         <button class="calc" onclick="exportLog()">Eksportér log (.txt)</button>
@@ -176,11 +185,15 @@
   </div>
 
 <script>
-function show(id){
-  document.querySelectorAll('section.panel').forEach(p=>p.style.display='none');
+/* Navigation */
+function openPage(id){
+  document.getElementById('menu').style.display='none';
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
   document.getElementById(id).style.display='block';
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
-  document.getElementById('btn-'+id).classList.add('active');
+}
+function goHome(){
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  document.getElementById('menu').style.display='block';
 }
 
 /* Log */
@@ -297,7 +310,7 @@ function calcPct(){
   document.getElementById('pctRes').innerText = 'Tilsæt: '+vand+' ml vand';
 }
 
-/* Energi — kønsfaktor mand=100 kJ/kg, kvinde=90 kJ/kg */
+/* Energi — kønsfaktor */
 function calcEnergi(){
   const kon = document.getElementById('enKon').value;
   const v = parseFloat(document.getElementById('enVaegt').value);
@@ -307,7 +320,7 @@ function calcEnergi(){
   const total = bmr * f;
   const kcal = total / 4.184;
   document.getElementById('enRes').innerText =
-    `Basalstofskifte (${kon}): ${bmr.toFixed(0)} kJ/døgn\n`+
+    `Basalstofskifte (${kon}): ${bmr.toFixed(0)} kJ/døgn\\n`+
     `Total energibehov: ${total.toFixed(0)} kJ/døgn (${kcal.toFixed(0)} kcal)`;
 }
 
@@ -320,7 +333,6 @@ if('serviceWorker' in navigator){
 
 /* Init */
 renderLog();
-show('tablet');
 </script>
 </body>
 </html>
