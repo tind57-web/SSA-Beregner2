@@ -39,7 +39,7 @@
     <header><h1>🩺 SSA Beregner</h1></header>
 
     <div class="tabs" role="tablist">
-      <button onclick="show('tablet')" id="btn-tablet" class="active">💊 Tablet/Dosis</button>
+      <button onclick="show('tablet')" id="btn-tablet" class="active">💊 Tablet/Insulin</button>
       <button onclick="show('vaeske')" id="btn-vaeske">💧 Væskebalance</button>
       <button onclick="show('drop')" id="btn-drop">💉 Dråber/minut</button>
       <button onclick="show('bmi')" id="btn-bmi">⚖️ BMI</button>
@@ -48,8 +48,9 @@
       <button onclick="show('log')" id="btn-log">📜 Log</button>
     </div>
 
-    <!-- 💊 Tablet/Dosis -->
+    <!-- 💊 Tablet/Dosis + Insulin -->
     <section id="tablet" class="panel">
+      <h3 style="margin:0 0 8px">Tabletter / Væske</h3>
       <label>Ønsket dosis (mg)</label><input id="dose" type="number" inputmode="decimal"/>
       <label>Mg pr. tablet</label><input id="mg" type="number" inputmode="decimal"/>
       <label>Antal tabletter</label><input id="antal" type="number" inputmode="decimal"/>
@@ -57,7 +58,41 @@
       <label>Volumen (ml)</label><input id="vol" type="number" inputmode="decimal"/>
       <button class="calc" onclick="calcTablet()">Beregn</button>
       <div id="tabletRes" class="result" aria-live="polite"></div>
-      <button class="small" onclick="saveCurrent('Tablet/Dosis', document.getElementById('tabletRes').innerText)">Gem</button>
+      <button class="small" onclick="saveCurrent('Tablet/Væske', document.getElementById('tabletRes').innerText)">Gem</button>
+
+      <hr style="margin:16px 0; border:none; border-top:1px solid #e5e7eb">
+
+      <h3 style="margin:0 0 8px">Insulin</h3>
+      <label>Styrke (enheder/ml)</label>
+      <select id="ins_styrke">
+        <option value="40">U-40 (40 enheder/ml)</option>
+        <option value="100" selected>U-100 (100 enheder/ml)</option>
+        <option value="200">U-200 (200 enheder/ml)</option>
+        <option value="300">U-300 (300 enheder/ml)</option>
+        <option value="500">U-500 (500 enheder/ml)</option>
+      </select>
+
+      <label>Ordineret dosis (enheder)</label>
+      <input id="ins_enheder" type="number" inputmode="decimal" placeholder="fx 12">
+
+      <label>Volumen (ml) – hvis du vil regne enheder ud fra ml</label>
+      <input id="ins_ml" type="number" inputmode="decimal" placeholder="fx 0.12">
+
+      <label>Afrunding</label>
+      <select id="ins_round">
+        <option value="none" selected>Ingen (2 decimaler ml / hele enheder)</option>
+        <option value="0.5u">Til nærmeste 0,5 enhed</option>
+        <option value="1u">Til nærmeste 1 enhed</option>
+        <option value="0.01ml">Til nærmeste 0,01 ml</option>
+      </select>
+
+      <button class="calc" onclick="calcInsulin()">Beregn insulin</button>
+      <div id="ins_result" class="result" aria-live="polite"></div>
+      <button class="small" onclick="saveCurrent('Insulin', document.getElementById('ins_result').innerText)">Gem</button>
+
+      <p style="margin-top:10px;color:#475569;font-size:0.9rem">
+        Tip: U-100 betyder 100 enheder/ml. Tjek altid produktets etiket.
+      </p>
     </section>
 
     <!-- 💧 Væskebalance -->
@@ -106,7 +141,14 @@
 
     <!-- ⚡ Energi -->
     <section id="energi" class="panel" style="display:none">
+      <label>Køn</label>
+      <select id="enKon">
+        <option value="mand" selected>Mand</option>
+        <option value="kvinde">Kvinde</option>
+      </select>
+
       <label>Vægt (kg)</label><input id="enVaegt" type="number"/>
+
       <label>Aktivitetsniveau</label>
       <select id="enAkt">
         <option value="1.2">Meget lav (sengeliggende) ×1.2</option>
@@ -115,6 +157,7 @@
         <option value="1.8">Høj (fysisk arbejde) ×1.8</option>
         <option value="2.0">Meget høj (atlet) ×2.0</option>
       </select>
+
       <button class="calc" onclick="calcEnergi()">Beregn</button>
       <div id="enRes" class="result"></div>
       <button class="small" onclick="saveCurrent('Energi', document.getElementById('enRes').innerText)">Gem</button>
@@ -167,7 +210,10 @@ function exportLog(){
   const a = document.createElement('a'); a.href = url; a.download = 'SSA_log.txt'; a.click(); URL.revokeObjectURL(url);
 }
 
-/* Beregninger */
+/* Hjælpere */
+function roundTo(x, step){ return Math.round(x/step)*step; }
+
+/* Tablet/Væske — ingen afrunding på antal tabletter */
 function calcTablet(){
   const d = parseFloat(document.getElementById('dose').value);
   const m = parseFloat(document.getElementById('mg').value);
@@ -175,17 +221,46 @@ function calcTablet(){
   const mgml = parseFloat(document.getElementById('mgml').value);
   const ml = parseFloat(document.getElementById('vol').value);
   let out = [];
-  if(d && m){ let t = d/m; out.push('Antal tabletter: ' + t.toFixed(2)); } // NO rounding to halves
+  if(d && m){ let t = d/m; out.push('Antal tabletter: ' + t.toFixed(2)); }
   if(a && m){ out.push('Total dosis: ' + (a*m).toFixed(1) + ' mg'); }
   if(d && mgml){ out.push('Mængde: ' + (d/mgml).toFixed(2) + ' ml'); }
   if(ml && mgml){ out.push('Dosis: ' + (ml*mgml).toFixed(1) + ' mg'); }
   document.getElementById('tabletRes').innerText = out.length? out.join('\\n') : 'Indtast værdier';
 }
+
+/* Insulin */
+function calcInsulin(){
+  const styrke = parseFloat(document.getElementById('ins_styrke').value); // enheder/ml
+  const enheder = parseFloat(document.getElementById('ins_enheder').value);
+  const ml = parseFloat(document.getElementById('ins_ml').value);
+  const mode = document.getElementById('ins_round').value;
+  let out = [];
+
+  if (!isNaN(enheder) && enheder > 0) {
+    let mlBehov = enheder / styrke;
+    if (mode === '0.01ml') mlBehov = roundTo(mlBehov, 0.01);
+    out.push(`Volumen til ${enheder} enheder ved U-${styrke}: ${mlBehov.toFixed(2)} ml`);
+  }
+
+  if (!isNaN(ml) && ml > 0) {
+    let enhederUd = ml * styrke;
+    if (mode === '0.5u') enhederUd = roundTo(enhederUd, 0.5);
+    if (mode === '1u') enhederUd = Math.round(enhederUd);
+    out.push(`Enheder i ${ml} ml ved U-${styrke}: ${enhederUd.toFixed(2)} enheder`);
+  }
+
+  if (out.length === 0) out.push('Indtast ordinerede enheder eller volumen (ml).');
+  document.getElementById('ins_result').innerText = out.join('\\n');
+}
+
+/* Væske */
 function calcVaeske(){
   const i = parseFloat(document.getElementById('ind').value)||0;
   const u = parseFloat(document.getElementById('ud').value)||0;
   document.getElementById('vaeskeRes').innerText = 'Balance: '+(i-u)+' ml';
 }
+
+/* Dråber */
 function calcDrop(){
   const m = parseFloat(document.getElementById('dropMl').value);
   const t = parseFloat(document.getElementById('dropTid').value);
@@ -193,6 +268,8 @@ function calcDrop(){
   const dr = ((m*20)/(t*60)).toFixed(1);
   document.getElementById('dropRes').innerText = dr+' dråber/min';
 }
+
+/* BMI */
 function calcBMI(){
   const v = parseFloat(document.getElementById('bmiVaegt').value);
   const h = parseFloat(document.getElementById('bmiHojde').value)/100;
@@ -209,6 +286,8 @@ function calcBMI(){
   const pct = Math.max(0, Math.min(1, bmi/40));
   ptr.style.left = (pct*bar.clientWidth) + 'px';
 }
+
+/* Procent */
 function calcPct(){
   const s = parseFloat(document.getElementById('pctStart').value);
   const e = parseFloat(document.getElementById('pctSlut').value);
@@ -217,15 +296,19 @@ function calcPct(){
   const m1 = (e*v)/s; const vand = (v-m1).toFixed(1);
   document.getElementById('pctRes').innerText = 'Tilsæt: '+vand+' ml vand';
 }
+
+/* Energi — kønsfaktor mand=100 kJ/kg, kvinde=90 kJ/kg */
 function calcEnergi(){
+  const kon = document.getElementById('enKon').value;
   const v = parseFloat(document.getElementById('enVaegt').value);
   const f = parseFloat(document.getElementById('enAkt').value);
   if(!v){ alert('Indtast vægt'); return; }
-  const bmr = v * 100; // 100 kJ/kg
+  const bmr = kon === 'kvinde' ? v*90 : v*100;
   const total = bmr * f;
-  const kcal = total/4.184;
-  document.getElementById('enRes').innerText = 
-    'Basalstofskifte: '+bmr.toFixed(0)+' kJ/døgn\\nTotal energibehov: '+total.toFixed(0)+' kJ/døgn ('+kcal.toFixed(0)+' kcal)';
+  const kcal = total / 4.184;
+  document.getElementById('enRes').innerText =
+    `Basalstofskifte (${kon}): ${bmr.toFixed(0)} kJ/døgn\n`+
+    `Total energibehov: ${total.toFixed(0)} kJ/døgn (${kcal.toFixed(0)} kcal)`;
 }
 
 /* SW */
